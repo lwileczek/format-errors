@@ -1,0 +1,70 @@
+---
+
+---
+
+<article class="m-2 rounded px-4 py-2 border border-stone-200">
+    <h1 class="text-xl mb-4">Formatted Error Viewer</h1>
+    <section>
+        <h2 class="text-lg mt-4 mb-2">Input: String of error</h2>
+        <textarea
+            id="stringCodeInput"
+            placeholder="Paste your error output here..."
+            class="w-full h-48 p-2 rounded bg-stone-50 border border-stone-300 mb-4 resize"
+        ></textarea>
+        <button
+            id="stringFormatBtn"
+            class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 mb-4"
+        >
+            Format Output
+        </button>
+    </section>
+    <section>
+        <h2 class="text-lg mt-4 mb-2">Formatted Output:</h2>
+        <pre
+            id="stringOutput"
+            class="bg-stone-50 border border-stone-300 p-4 overflow-auto whitespace-pre-wrap rounded">
+        </pre>
+    </section>
+</article>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const input = document.getElementById("stringCodeInput");
+        const output = document.getElementById("stringOutput");
+        const formatBtn = document.getElementById("stringFormatBtn");
+
+        if (!formatBtn || !input || !output) return;
+
+        formatBtn.addEventListener("click", () => {
+            const raw = input.value.trim();
+
+            try {
+                let finalOutput;
+
+                // Try to parse as JSON
+                const parsed = JSON.parse(raw);
+
+                if (typeof parsed === "string") {
+                    // Case: raw input is just a quoted string (e.g. "\"foo\\nbar\"")
+                    finalOutput = parsed;
+                } else if (typeof parsed === "object" && parsed !== null) {
+                    // Case: JSON object with error or message
+                    const errorStr =
+                        parsed.error ||
+                        parsed.message ||
+                        JSON.stringify(parsed, null, 2);
+                    finalOutput =
+                        typeof errorStr === "string"
+                            ? JSON.parse(`"${errorStr}"`) // unescape \n, \t
+                            : errorStr;
+                } else {
+                    finalOutput = parsed.toString();
+                }
+
+                output.textContent = finalOutput;
+            } catch (e) {
+                output.textContent = "Could not parse input.\n\n" + e.message;
+            }
+        });
+    });
+</script>

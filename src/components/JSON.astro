@@ -1,0 +1,54 @@
+---
+
+---
+
+<article class="m-2 rounded px-4 py-2 border border-stone-200">
+    <h1 class="text-xl mb-4">Format JSON Viewer</h1>
+    <section>
+        <h2 class="text-lg mt-4 mb-2">Input: JSON</h2>
+        <textarea
+            id="jsonCodeInput"
+            placeholder="Paste your json output here..."
+            class="w-full h-48 p-2 rounded bg-stone-50 border border-stone-300 mb-4 resize"
+        ></textarea>
+        <button
+            id="jsonFormatBtn"
+            class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 mb-4"
+        >
+            Format Output
+        </button>
+    </section>
+    <section>
+        <h2 class="text-lg mt-4 mb-2">Formatted Output:</h2>
+        <pre
+            id="jsonOutput"
+            class="bg-stone-50 border border-stone-300 p-4 overflow-auto whitespace-pre-wrap rounded">
+        </pre>
+    </section>
+</article>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const input = document.getElementById("jsonCodeInput");
+        const output = document.getElementById("jsonOutput");
+        const formatBtn = document.getElementById("jsonFormatBtn");
+
+        if (!formatBtn || !input || !output) return;
+
+        formatBtn.addEventListener("click", () => {
+            const raw = input.value.trim();
+
+            try {
+                let finalOutput;
+
+                // Try to parse as JSON
+                const parsed = JSON.parse(raw);
+                const formattedJSON = JSON.stringify(parsed, null, 2);
+
+                output.textContent = formattedJSON;
+            } catch (e) {
+                output.textContent = "Could not parse input.\n\n" + e.message;
+            }
+        });
+    });
+</script>
