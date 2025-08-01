@@ -36,34 +36,48 @@
         if (!formatBtn || !input || !output) return;
 
         formatBtn.addEventListener("click", () => {
-            const raw = input.value.trim();
+            const raw = (input as HTMLInputElement).value.trim();
+            if (raw.length === 0) {
+                return;
+            }
 
             try {
-                let finalOutput;
+                let parsed;
+                try {
+                    parsed = JSON.parse(raw);
+                } catch (err) {
+                    console.warn(
+                        "failed to prase the string the first time",
+                        err,
+                    );
+                    const s = `"${raw}"`;
+                    parsed = JSON.parse(s);
+                }
 
-                // Try to parse as JSON
-                const parsed = JSON.parse(raw);
+                let finalOutput: string;
 
                 if (typeof parsed === "string") {
-                    // Case: raw input is just a quoted string (e.g. "\"foo\\nbar\"")
+                    // Case: raw input is just a quoted string
                     finalOutput = parsed;
                 } else if (typeof parsed === "object" && parsed !== null) {
-                    // Case: JSON object with error or message
+                    // Case: JSON object - check for error, message, or err properties
                     const errorStr =
-                        parsed.error ||
-                        parsed.message ||
-                        JSON.stringify(parsed, null, 2);
-                    finalOutput =
-                        typeof errorStr === "string"
-                            ? JSON.parse(`"${errorStr}"`) // unescape \n, \t
-                            : errorStr;
+                        parsed.error || parsed.message || parsed.err;
+
+                    if (errorStr && typeof errorStr === "string") {
+                        finalOutput = errorStr;
+                    } else {
+                        // Fallback to formatting the entire JSON object
+                        finalOutput = JSON.stringify(parsed, null, 2);
+                    }
                 } else {
                     finalOutput = parsed.toString();
                 }
 
                 output.textContent = finalOutput;
             } catch (e) {
-                output.textContent = "Could not parse input.\n\n" + e.message;
+                output.textContent =
+                    "Could not parse input.\n\n" + (e as Error).message;
             }
         });
     });
